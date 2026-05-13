@@ -33,12 +33,12 @@
     ]
   },
   "scripts": {
-    "compile": "node --check extension.js && node --check test/extension.test.js",
+    "compile": "node --check extension.js && node --check test/extension.test.js && node --check scripts/test-vscode.js",
     "lint": "eslint .",
     "audit:prod": "npm audit --omit=dev --audit-level=high",
     "package": "node -e \"require('fs').mkdirSync('dist', { recursive: true })\" && node --max-old-space-size=4096 ./node_modules/@vscode/vsce/vsce package --out dist/cph-extension-leet-code-vs.vsix",
     "pretest": "npm run lint",
-    "test": "vscode-test --code-version 1.96.0 --jobs 1"
+    "test": "node scripts/test-vscode.js"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
