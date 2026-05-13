@@ -3,6 +3,11 @@
   "displayName": "CPH EXTENSION LEET CODE VS ",
   "description": "",
   "version": "0.0.1",
+  "publisher": "nitininhouse",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nitininhouse/CPH-LEET-CODE.git"
+  },
   "engines": {
     "vscode": "^1.96.0"
   },
@@ -14,8 +19,8 @@
   "contributes": {
     "commands": [
       {
-         "command": "cph-extension-leet-code-vs-.fetchTestCases",
-            "title": "Fetch LeetCode Test Cases"
+        "command": "cph-extension-leet-code-vs-.fetchTestCases",
+        "title": "Fetch LeetCode Test Cases"
       },
       {
         "command": "cph-extension-leet-code-vs-.runTestCases",
@@ -24,14 +29,16 @@
       {
         "command": "cph-extension-leet-code-vs-.openTestCaseUI",
         "title": "Open Test Case UI"
-     }
-     
+      }
     ]
   },
   "scripts": {
+    "compile": "node --check extension.js && node --check test/extension.test.js && node --check scripts/test-vscode.js",
     "lint": "eslint .",
+    "audit:prod": "npm audit --omit=dev --audit-level=high",
+    "package": "node -e \"require('fs').mkdirSync('dist', { recursive: true })\" && node --max-old-space-size=4096 ./node_modules/@vscode/vsce/vsce package --out dist/cph-extension-leet-code-vs.vsix",
     "pretest": "npm run lint",
-    "test": "vscode-test"
+    "test": "node scripts/test-vscode.js"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
@@ -39,6 +46,7 @@
     "@types/vscode": "^1.96.0",
     "@vscode/test-cli": "^0.0.10",
     "@vscode/test-electron": "^2.4.1",
+    "@vscode/vsce": "^3.9.1",
     "eslint": "^9.16.0"
   },
   "dependencies": {

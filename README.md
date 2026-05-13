@@ -1,5 +1,7 @@
 # How to Test LeetCode Problems Locally in VS Code
 
+![CI/CD](https://github.com/nitininhouse/CPH-LEET-CODE/actions/workflows/ci.yml/badge.svg)
+
 The **CPH VS Code Extension** helps simplify local testing for competitive programming problems. However, LeetCode's default templates require slight modifications for local testing in VS Code. Follow this guide to adapt your code for seamless testing.
 
 ---
@@ -90,3 +92,28 @@ You can configure the extension's settings to suit your preferred programming la
   "cph.language.cpp.compile": "g++ -std=c++17 -o $fileNameWithoutExt $fileName",
   "cph.language.cpp.run": "./$fileNameWithoutExt"
 }
+
+---
+
+## CI/CD Pipeline
+
+This repository uses GitHub Actions to keep the VS Code extension releasable from every pull request and every push to `main`.
+
+### Pull request checks
+
+Every pull request to `main` runs:
+
+- `npm ci` for reproducible dependency installation from `package-lock.json`.
+- `npm run compile` for JavaScript syntax checks on the extension and tests.
+- `npm run lint` for static code quality checks.
+- `npm run audit:prod` to fail on high-severity production dependency vulnerabilities.
+- `xvfb-run -a npm test` to run the VS Code extension test suite in a Linux CI display.
+- `npm run package` to build a `.vsix` extension artifact.
+
+### Staging artifact
+
+When changes land on `main`, the workflow uploads the packaged VSIX as a versioned GitHub Actions artifact and verifies it in the `staging` environment. This keeps a rollback-friendly deployable artifact available without requiring publishing credentials in CI.
+
+### Dependency maintenance
+
+Dependabot is configured for weekly npm and GitHub Actions updates. Production and development dependency updates are grouped separately so security and runtime fixes can be reviewed quickly.

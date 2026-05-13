@@ -1,0 +1,73 @@
+name: CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Lint, test, audit, and package
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Static syntax check
+        run: npm run compile
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Security audit for runtime dependencies
+        run: npm run audit:prod
+
+      - name: Run VS Code extension tests
+        run: xvfb-run -a npm test
+
+      - name: Build VSIX artifact
+        run: npm run package
+
+      - name: Upload VSIX artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: cph-extension-leet-code-vs
+          path: dist/*.vsix
+          if-no-files-found: error
+          retention-days: 14
+
+  staging:
+    name: Stage packaged extension
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: staging
+
+    steps:
+      - name: Download VSIX artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: cph-extension-leet-code-vs
+          path: dist
+
+      - name: Verify staged artifact
+        run: |
+          test -s dist/cph-extension-leet-code-vs.vsix
+          ls -lh dist/cph-extension-leet-code-vs.vsix

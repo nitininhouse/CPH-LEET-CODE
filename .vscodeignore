@@ -1,6 +1,11 @@
 .vscode/**
 .vscode-test/**
+.github/**
+dist/**
+coverage/**
 test/**
+scripts/**
+.nyc_output/**
 .gitignore
 .yarnrc
 vsc-extension-quickstart.md
@@ -8,3 +13,4 @@ vsc-extension-quickstart.md
 **/*.map
 **/eslint.config.mjs
 **/.vscode-test.*
+*.vsix
