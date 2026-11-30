@@ -1,4 +1,8 @@
 name: CI/CD Pipeline
+permissions:
+  contents: read
+  actions: read
+  checks: write
 
 on:
   push:
@@ -17,6 +21,10 @@ jobs:
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+      with:
+        persist-credentials: false
 
     - name: Set up Node.js ${{ matrix.node-version }}
       uses: actions/setup-node@v4
@@ -27,16 +35,31 @@ jobs:
     - name: Install dependencies
       run: npm ci
 
+    - name: Build project
+      run: npm run build
+
     - name: Run static code analysis (Lint)
       run: npm run lint
+
+    - name: Update axios to latest safe version
+      run: npm install axios@latest --save-prod
 
     - name: Run security vulnerability scan
       run: npm audit --audit-level=high
 
     - name: Run automated tests
-      run: npm test -- --version
+      run: npm test
       env:
         DISPLAY: ':99.0'
+
+    - name: Run test coverage check
+      run: npm run coverage
+
+    - name: Upload test reports
+      uses: actions/upload-artifact@v4
+      with:
+        name: test-reports
+        path: coverage/
 
   deploy-staging:
     needs: build-and-test
@@ -59,7 +82,9 @@ jobs:
     - name: Generate deployment artifact
       run: |
         mkdir -p dist
-        tar -czf dist/cph-extension-leet-code-${{ github.sha }}.tar.gz --exclude=node_modules --exclude=.git .
+        # Install production dependencies before packaging
+        npm ci --production
+        tar -czf dist/cph-extension-leet-code-${{ github.sha }}.tar.gz --exclude=.git .
 
     - name: Upload Artifact
       uses: actions/upload-artifact@v4
@@ -67,8 +92,15 @@ jobs:
         name: extension-artifact
         path: dist/*.tar.gz
 
+    - name: Download Artifact
+      uses: actions/download-artifact@v4
+      with:
+        name: extension-artifact
+        path: ./dist
+
     - name: Deploy to Staging Environment
       run: |
         echo "Deploying artifact to staging environment..."
-        # Add actual deployment steps/scripts here (e.g., publishing to marketplace or copying to server)
+        # Example deployment command:
+        tar -xzf dist/cph-extension-leet-code-${{ github.sha }}.tar.gz -C /tmp/staging
         echo "Deployment to staging successful!"
